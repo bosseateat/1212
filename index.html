@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>老闆吃肉 雙12年終慶 暖身刮刮樂</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      /* 深紅絲絨質感背景與光澤暈染 */
+      background-color: #2b0409;
+      background-image: 
+        radial-gradient(circle at 50% 25%, #6e0d19 0%, #3d060d 55%, #1c0205 100%),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 2px, transparent 2px, transparent 4px);
+      font-family: "Noto Serif TC", "PingFang TC", "Microsoft JhengHei", serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+      color: #f8e5b5;
+    }
+
+    /* 外層燙金卡片容器 */
+    .luxury-card {
+      width: 100%;
+      max-width: 440px;
+      background: linear-gradient(160deg, #4f0912 0%, #33040a 50%, #470710 100%);
+      border: 2px solid #d4af37;
+      border-radius: 20px;
+      padding: 28px 22px;
+      box-shadow: 
+        0 20px 50px rgba(0, 0, 0, 0.75),
+        inset 0 0 25px rgba(212, 175, 55, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* 內層細金框線 */
+    .luxury-card::before {
+      content: "";
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      bottom: 8px;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 14px;
+      pointer-events: none;
+    }
+
+    /* 標題區塊 */
+    .header {
+      text-align: center;
+      margin-bottom: 22px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .brand-tag {
+      display: inline-block;
+      font-size: 13px;
+      letter-spacing: 3px;
+      color: #e6c66e;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.5);
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+      font-weight: bold;
+    }
+
+    .main-title {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      background: linear-gradient(to bottom, #fff3c4 0%, #e5be53 50%, #b88a1e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+      line-height: 1.3;
+    }
+
+    .period-badge {
+      display: inline-block;
+      margin-top: 10px;
+      background: rgba(212, 175, 55, 0.15);
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      color: #f5df9d;
+      font-size: 13px;
+      padding: 4px 14px;
+      border-radius: 20px;
+      letter-spacing: 1px;
+    }
+
+    /* 載入中畫面 */
+    #loading-section {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 40px 10px;
+      font-size: 15px;
+      color: #e6c66e;
+      letter-spacing: 1.5px;
+    }
+
+    /* 刮刮樂互動區 */
+    #scratch-section {
+      display: none;
+      position: relative;
+      z-index: 2;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .scratch-hint {
+      font-size: 13px;
+      color: #e6c66e;
+      margin-bottom: 12px;
+      letter-spacing: 1px;
+      text-align: center;
+    }
+
+    /* 刮刮樂畫布外框 */
+    .scratch-box {
+      position: relative;
+      width: 100%;
+      max-width: 320px;
+      height: 150px;
+      border-radius: 14px;
+      border: 2px solid #d4af37;
+      background: radial-gradient(circle at center, #fffdf7 0%, #f5e6c4 100%);
+      box-shadow: inset 0 0 18px rgba(184, 138, 30, 0.4), 0 8px 25px rgba(0,0,0,0.6);
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* 底層純文字獎項顯示 */
+    .prize-layer {
+      padding: 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .prize-label {
+      font-size: 12px;
+      color: #8a5a00;
+      letter-spacing: 2px;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+
+    .prize-text {
+      font-size: 24px;
+      font-weight: 900;
+      color: #8b0000;
+      letter-spacing: 1px;
+      line-height: 1.35;
+    }
+
+    /* 上層金色塗層 Canvas */
+    #scratch-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    /* 刮開後的兌獎提示 */
+    #win-notice {
+      display: none;
+      margin-top: 16px;
+      width: 100%;
+      max-width: 320px;
+      background: rgba(212, 175, 55, 0.16);
+      border: 1px solid #d4af37;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      animation: fadeIn 0.4s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    #win-notice p {
+      font-size: 13px;
+      color: #fff3c4;
+      line-height: 1.5;
+    }
+
+    .ip-badge {
+      margin-top: 10px;
+      font-size: 11px;
+      color: rgba(230, 198, 110, 0.55);
+      font-family: monospace;
+    }
+
+    /* 規則清單區塊 */
+    .rules-box {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(212, 175, 55, 0.3);
+      position: relative;
+      z-index: 2;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    .section-subtitle {
+      font-size: 13px;
+      font-weight: bold;
+      color: #e6c66e;
+      letter-spacing: 1.5px;
+      margin-bottom: 8px;
+    }
+
+    .rule-list {
+      list-style: none;
+      font-size: 12px;
+      color: rgba(248, 229, 181, 0.8);
+      line-height: 1.7;
+    }
+
+    .rule-list li {
+      position: relative;
+      padding-left: 14px;
+    }
+
+    .rule-list li::before {
+      content: "◆";
+      position: absolute;
+      left: 0;
+      top: 0;
+      font-size: 9px;
+      color: #d4af37;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="luxury-card">
+    <div class="header">
+      <div class="brand-tag">老闆吃肉 • 尊榮獻禮</div>
+      <h1 class="main-title">雙12年終慶<br>暖身刮刮樂</h1>
+      <div class="period-badge">活動期間：12/3 ~ 12/6</div>
+    </div>
+
+    <!-- 驗證 IP 載入中 -->
+    <div id="loading-section">
+      ✨ 正在為您準備專屬紅絲絨金卡...
+    </div>
+
+    <!-- 刮刮樂互動區 -->
+    <div id="scratch-section">
+      <div class="scratch-hint" id="scratch-hint">✨ 請用手指或滑鼠刮開下方金漆 ✨</div>
+      
+      <div class="scratch-box">
+        <div class="prize-layer">
+          <div class="prize-label">恭喜您獲得</div>
+          <div class="prize-text" id="prize-result"></div>
+        </div>
+        <canvas id="scratch-canvas" width="320" height="150"></canvas>
+      </div>
+
+      <div id="win-notice">
+        <p id="win-notice-text"><strong>🎉 刮獎完成！請立即截圖保存畫面</strong><br>並於 <strong>12/11 前（5天內）</strong>私訊客服完成兌換！</p>
+      </div>
+
+      <div class="ip-badge" id="ip-display"></div>
+    </div>
+
+    <!-- 活動規則 -->
+    <div class="rules-box">
+      <div class="section-subtitle">【 活動辦法與注意事項 】</div>
+      <ul class="rule-list">
+        <li>活動期間為 12/3 ~ 12/6，每組 IP 及裝置限刮一次。</li>
+        <li>中獎者須於 5 天內私訊客服兌換完畢（最晚 12/11 前）。</li>
+        <li>所有獎項皆須合併購物下單出貨，恕不單獨寄送。</li>
+        <li>老闆吃肉保留活動修改、變更及最終解釋之權利。</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    // 獎項設定（純文字顯示，可依需求調整權重）
+    const prizes = [
+      { name: "爆粉一瓶", weight: 25 },
+      { name: "進口冰箱專用保鮮盒一個", weight: 15 },
+      { name: "香料剪刀一個", weight: 15 },
+      { name: "梅花豬一片", weight: 25 },
+      { name: "骰子牛一包", weight: 20 }
+    ];
+
+    const IP_STORAGE_KEY = "laoban_d12_ip_records";
+    const DEVICE_LOCK_KEY = "laoban_d12_device_prize";
+    
+    let userIP = "UNKNOWN";
+    let isRevealed = false;
+
+    // 依權重隨機抽出獎項
+    function drawPrize() {
+      const totalWeight = prizes.reduce((sum, item) => sum + item.weight, 0);
+      let random = Math.random() * totalWeight;
+      for (const item of prizes) {
+        if (random < item.weight) {
+          return item.name;
+        }
+        random -= item.weight;
+      }
+      return prizes[0].name;
+    }
+
+    // 網頁載入時自動偵測 IP 與遊玩資格
+    async function initGame() {
+      try {
+        const response = await fetch("https://api.ipify.org?format=json");
+        const data = await response.json();
+        userIP = data.ip;
+      } catch (err) {
+        // 若網路阻擋 IP 查詢，改用本機識別碼作為備援
+        userIP = "LOCAL_DEVICE";
+      }
+
+      document.getElementById("loading-section").style.display = "none";
+      document.getElementById("scratch-section").style.display = "flex";
+      
+      if (userIP !== "LOCAL_DEVICE") {
+        document.getElementById("ip-display").innerText = `系統認證 IP：${userIP}`;
+      }
+
+      // 檢查此 IP 或此裝置是否已經刮過
+      const ipRecords = JSON.parse(localStorage.getItem(IP_STORAGE_KEY) || "{}");
+      const devicePrize = localStorage.getItem(DEVICE_LOCK_KEY);
+
+      const existingPrize = ipRecords[userIP] || devicePrize;
+
+      if (existingPrize) {
+        // 已經刮過：直接顯示上次刮中的獎項並鎖定，不允許重刮
+        isRevealed = true;
+        document.getElementById("prize-result").innerText = existingPrize;
+        document.getElementById("scratch-canvas").style.display = "none";
+        document.getElementById("scratch-hint").innerText = "⚠️ 此網路 IP 或裝置已參加過活動";
+        document.getElementById("win-notice").style.display = "block";
+        document.getElementById("win-notice-text").innerHTML = 
+          `<strong>您已領取過本次活動獎勵（限刮一次）</strong><br>請憑上方中獎畫面於 <strong>12/11 前</strong>私訊客服兌換！`;
+      } else {
+        // 尚未刮過：抽出新獎項並鋪上金漆塗層
+        const wonPrize = drawPrize();
+        document.getElementById("prize-result").innerText = wonPrize;
+        initScratchCanvas(wonPrize);
+      }
+    }
+
+    // 繪製金色刮刮樂塗層與觸控刮除邏輯
+    function initScratchCanvas(wonPrize) {
+      const canvas = document.getElementById("scratch-canvas");
+      const ctx = canvas.getContext("2d");
+      const width = canvas.width;
+      const height = canvas.height;
+
+      // 繪製流沙金漸層背景
+      const goldGrad = ctx.createLinearGradient(0, 0, width, height);
+      goldGrad.addColorStop(0, "#d4af37");
+      goldGrad.addColorStop(0.3, "#f7e08b");
+      goldGrad.addColorStop(0.6, "#c59b27");
+      goldGrad.addColorStop(1, "#e8c86b");
+
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = goldGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      // 加入細緻斜紋光澤增加質感
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
+      ctx.lineWidth = 2;
+      for (let i = -height; i < width; i += 14) {
+        ctx.beginPath();
+        ctx.moveTo(i, 0);
+        ctx.lineTo(i + height, height);
+        ctx.stroke();
+      }
+
+      // 塗層中央浮水印文字
+      ctx.fillStyle = "#5c3c00";
+      ctx.font = "bold 20px 'Noto Serif TC', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("老闆吃肉 • 雙12好禮刮出來", width / 2, height / 2);
+
+      let isDrawing = false;
+
+      function getCoordinates(e) {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+
+        let clientX, clientY;
+        if (e.touches && e.touches.length > 0) {
+          clientX = e.touches[0].clientX;
+          clientY = e.touches[0].clientY;
+        } else {
+          clientX = e.clientX;
+          clientY = e.clientY;
+        }
+
+        return {
+          x: (clientX - rect.left) * scaleX,
+          y: (clientY - rect.top) * scaleY
+        };
+      }
+
+      function scratch(x, y) {
+        if (isRevealed) return;
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.beginPath();
+        ctx.arc(x, y, 24, 0, Math.PI * 2);
+        ctx.fill();
+        checkScratchProgress();
+      }
+
+      // 計算已刮開比例
+      function checkScratchProgress() {
+        if (isRevealed) return;
+        const imageData = ctx.getImageData(0, 0, width, height);
+        const pixels = imageData.data;
+        let transparentPixels = 0;
+        const totalPixels = pixels.length / 4;
+
+        for (let i = 3; i < pixels.length; i += 16) {
+          if (pixels[i] === 0) {
+            transparentPixels++;
+          }
+        }
+
+        const scratchedRatio = transparentPixels / (totalPixels / 4);
+        if (scratchedRatio > 0.48) {
+          revealAll();
+        }
+      }
+
+      // 完整揭曉獎項並鎖定該 IP 與裝置
+      function revealAll() {
+        isRevealed = true;
+        canvas.style.transition = "opacity 0.5s ease";
+        canvas.style.opacity = "0";
+        setTimeout(() => {
+          canvas.style.display = "none";
+        }, 500);
+
+        document.getElementById("scratch-hint").innerText = "🎊 恭喜獲得雙12暖身好禮 🎊";
+        document.getElementById("win-notice").style.display = "block";
+
+        // 寫入 IP 紀錄與裝置鎖定
+        const ipRecords = JSON.parse(localStorage.getItem(IP_STORAGE_KEY) || "{}");
+        ipRecords[userIP] = wonPrize;
+        localStorage.setItem(IP_STORAGE_KEY, JSON.stringify(ipRecords));
+        localStorage.setItem(DEVICE_LOCK_KEY, wonPrize);
+      }
+
+      // 滑鼠事件
+      canvas.addEventListener("mousedown", (e) => {
+        isDrawing = true;
+        const pos = getCoordinates(e);
+        scratch(pos.x, pos.y);
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (!isDrawing) return;
+        const pos = getCoordinates(e);
+        scratch(pos.x, pos.y);
+      });
+
+      window.addEventListener("mouseup", () => {
+        isDrawing = false;
+      });
+
+      // 手機觸控事件
+      canvas.addEventListener("touchstart", (e) => {
+        isDrawing = true;
+        const pos = getCoordinates(e);
+        scratch(pos.x, pos.y);
+      }, { passive: true });
+
+      canvas.addEventListener("touchmove", (e) => {
+        if (!isDrawing) return;
+        const pos = getCoordinates(e);
+        scratch(pos.x, pos.y);
+      }, { passive: true });
+
+      canvas.addEventListener("touchend", () => {
+        isDrawing = false;
+      });
+    }
+
+    // 啟動初始化
+    window.addEventListener("DOMContentLoaded", initGame);
+  </script>
+</body>
+</html>
